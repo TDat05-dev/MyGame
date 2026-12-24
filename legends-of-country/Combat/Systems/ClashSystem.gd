@@ -5,6 +5,8 @@ extends RefCounted
 ## → vẫn hòa thì break coin (mỗi bên -2 Sanity mỗi Coin), tung lại, tối đa 10 lần
 ## → vẫn hòa thì so Clash Power lần cuối; bằng nhau thì cả hai cùng thực hiện.
 ## Không dùng quy tắc "bên phòng thủ thắng" và không hủy Clash khi hòa.
+## Break coin đổi Sanity ngay để ảnh hưởng tỉ lệ tung. Giới hạn ±10 chỉ áp khi hết vòng.
+## Nếu không truyền ledger, hàm tự tạo ledger và kết thúc vòng trước khi trả kết quả.
 
 const MAX_BREAK_COINS := 10
 const BREAK_SANITY_PER_COIN := 2
@@ -19,16 +21,23 @@ static func reflip_chance(level: int) -> int:
 	return clampi(REFLIP_BASE_CHANCE + bonus, CoinSystem.HEADS_CHANCE_MIN, CoinSystem.HEADS_CHANCE_MAX)
 
 
-## Không sửa attacker hay defender. Sanity sau break coin nằm trong ClashResult.
-static func resolve(attacker: ClashSide, defender: ClashSide, rng: RandomNumberGenerator) -> ClashResult:
+## Không sửa attacker hay defender. Nếu ledger được truyền vào, caller chịu trách nhiệm gọi end_round().
+static func resolve(
+		attacker: ClashSide,
+		defender: ClashSide,
+		rng: RandomNumberGenerator,
+		attacker_ledger: SanityLedger = null,
+		defender_ledger: SanityLedger = null) -> ClashResult:
 	assert(attacker != null and defender != null and rng != null, "Clash cần đủ hai bên và RNG")
 
-	var result := ClashResult.new()
-	var attacker_sanity := attacker.sanity
-	var defender_sanity := defender.sanity
+	var owns_attacker_ledger := attacker_ledger == null
+	var owns_defender_ledger := defender_ledger == null
+	var a_ledger := attacker_ledger if attacker_ledger != null else SanityLedger.new(attacker.sanity)
+	var d_ledger := defender_ledger if defender_ledger != null else SanityLedger.new(defender.sanity)
 
-	var attacker_power := _roll_power(attacker, rng, attacker_sanity)
-	var defender_power := _roll_power(defender, rng, defender_sanity)
+	var result := ClashResult.new()
+	var attacker_power := _roll_power(attacker, rng, a_ledger.sanity)
+	var defender_power := _roll_power(defender, rng, d_ledger.sanity)
 
 	if attacker_power == defender_power:
 		result.reflip_used = true
@@ -37,21 +46,22 @@ static func resolve(attacker: ClashSide, defender: ClashSide, rng: RandomNumberG
 
 	while attacker_power == defender_power and result.break_count < MAX_BREAK_COINS:
 		result.break_count += 1
-		attacker_sanity = _apply_break(attacker_sanity, attacker.coin_count)
-		defender_sanity = _apply_break(defender_sanity, defender.coin_count)
-		attacker_power = _roll_power(attacker, rng, attacker_sanity)
-		defender_power = _roll_power(defender, rng, defender_sanity)
+		a_ledger.apply(-BREAK_SANITY_PER_COIN * attacker.coin_count, SanityChange.Source.BREAK_COIN)
+		d_ledger.apply(-BREAK_SANITY_PER_COIN * defender.coin_count, SanityChange.Source.BREAK_COIN)
+		attacker_power = _roll_power(attacker, rng, a_ledger.sanity)
+		defender_power = _roll_power(defender, rng, d_ledger.sanity)
+
+	if owns_attacker_ledger:
+		a_ledger.end_round()
+	if owns_defender_ledger:
+		d_ledger.end_round()
 
 	result.attacker_power = attacker_power
 	result.defender_power = defender_power
-	result.attacker_sanity = attacker_sanity
-	result.defender_sanity = defender_sanity
+	result.attacker_sanity = a_ledger.sanity
+	result.defender_sanity = d_ledger.sanity
 	result.winner = _decide_winner(attacker_power, defender_power)
 	return result
-
-
-static func _apply_break(sanity: int, coin_count: int) -> int:
-	return clampi(sanity - BREAK_SANITY_PER_COIN * coin_count, CoinSystem.SANITY_MIN, CoinSystem.SANITY_MAX)
 
 
 static func _roll_power(side: ClashSide, rng: RandomNumberGenerator, sanity: int) -> int:
