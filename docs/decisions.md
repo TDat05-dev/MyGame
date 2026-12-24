@@ -44,12 +44,13 @@ Nguồn: Huyen_Su_Viet_Nam_Combat_GDD.docx (v1.0) và changelog v1.1.
 - Mỗi lần break coin, **cả hai bên** giảm Sanity bằng 2 × số Coin của chiêu mình dùng.
 - Ví dụ: chiêu 3 Coin giảm 6 điểm; chiêu 2 Coin giảm 4 điểm.
 - Mức giảm tối đa mỗi bên mỗi lần: 4 Coin × 2 = 8 điểm.
-- Break coin tính vào giới hạn thay đổi Sanity mỗi vòng (mục 6).
+- Break coin tính vào tổng thay đổi Sanity của vòng (mục 6).
 
 ## 6. Sanity
 
-- Sanity thay đổi **ngay sau** Clash hoặc sự kiện (thắng/thua Clash, đồng minh bị hạ, break coin...).
-- Giới hạn thay đổi Sanity mỗi vòng: **±10** (đề xuất ban đầu, cần kiểm thử khi playtest).
+- Break coin và sự kiện đổi Sanity **ngay** trong vòng, để ảnh hưởng tỉ lệ tung Coin.
+- Giới hạn tổng thay đổi **±10** áp dụng **một lần khi hết vòng**: tổng thay đổi Sanity của vòng bị kẹp trong khoảng ±10 so với đầu vòng (cần kiểm thử khi playtest).
+- Sanity luôn kẹp trong khoảng -45 đến +45.
 
 ## 7. Stagger
 
