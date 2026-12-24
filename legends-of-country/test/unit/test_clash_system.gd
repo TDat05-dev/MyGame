@@ -1,5 +1,5 @@
 extends GutTest
-## Unit test cho ClashSystem: nhánh hòa (tung lại, break coin, cap 10 lần).
+## Unit test cho ClashSystem: nhánh hòa (tung lại, break coin, cap 10 lần), Sanity cap ±10 khi hết vòng.
 
 
 func _make_rng(seed_value: int) -> RandomNumberGenerator:
@@ -29,19 +29,34 @@ func test_tie_reflips_then_breaks_ten_times_and_both_execute() -> void:
 	assert_true(result.reflip_used)
 	assert_eq(result.break_count, ClashSystem.MAX_BREAK_COINS)
 	assert_eq(result.winner, ClashResult.Winner.BOTH)
-	# Mỗi lần break: 2 Sanity × 2 Coin = -4, lặp 10 lần = -40.
-	assert_eq(result.attacker_sanity, -40)
-	assert_eq(result.defender_sanity, -40)
+	# Trong vòng sanity đi tới -40, rồi hết vòng bị kẹp còn -10 (ROUND_CAP).
+	assert_eq(result.attacker_sanity, -SanityLedger.ROUND_CAP)
+	assert_eq(result.defender_sanity, -SanityLedger.ROUND_CAP)
 
 
-func test_break_sanity_loss_is_clamped_to_minimum() -> void:
-	var attacker := ClashSide.new(5, 0, 4, 0, -30, 0)
-	var defender := ClashSide.new(5, 0, 4, 0, -30, 0)
+func test_break_sanity_respects_global_minimum() -> void:
+	# Bắt đầu ở -40, break kéo xuống -45 (sàn toàn cục), hết vòng net -5 nên giữ -45.
+	var attacker := ClashSide.new(5, 0, 4, 0, -40, 0)
+	var defender := ClashSide.new(5, 0, 4, 0, -40, 0)
 
 	var result := ClashSystem.resolve(attacker, defender, _make_rng(3))
 
 	assert_eq(result.attacker_sanity, CoinSystem.SANITY_MIN)
 	assert_eq(result.defender_sanity, CoinSystem.SANITY_MIN)
+
+
+func test_external_ledger_is_not_ended_by_resolve() -> void:
+	var attacker := ClashSide.new(5, 0, 2, 0, 0, 0)
+	var defender := ClashSide.new(5, 0, 2, 0, 0, 0)
+	var attacker_ledger := SanityLedger.new(0)
+	attacker_ledger.apply(SanityLedger.ROUND_CAP, SanityChange.Source.EVENT)
+
+	var result := ClashSystem.resolve(attacker, defender, _make_rng(5), attacker_ledger)
+
+	# Sanity trong vòng đi tới -30 (10 - 40). Cap chỉ áp khi caller gọi end_round().
+	assert_eq(result.attacker_sanity, 10 - 40)
+	attacker_ledger.end_round()
+	assert_eq(attacker_ledger.sanity, -SanityLedger.ROUND_CAP)
 
 
 func test_resolve_does_not_mutate_input_sides() -> void:
