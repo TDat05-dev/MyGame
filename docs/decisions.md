@@ -1,6 +1,6 @@
 # Quyết định thiết kế P0 – Legends of Country (Huyền Sử Việt Nam)
 
-Trạng thái: **Đã chốt theo đề xuất** · Ngày: 2026-12-25
+Trạng thái: **Đã chốt** · Cập nhật: 2026-12-25
 Nguồn: Huyen_Su_Viet_Nam_Combat_GDD.docx (v1.0) và changelog v1.1.
 
 ## 1. Sửa đổi từ changelog v1.1
@@ -34,8 +34,9 @@ Nguồn: Huyen_Su_Viet_Nam_Combat_GDD.docx (v1.0) và changelog v1.1.
   1. Tung lại một lần. Lần này tỉ lệ phụ thuộc cấp độ tướng (mục 2).
   2. Nếu vẫn hòa: thực hiện **break coin** (mục 5).
   3. Tung lại Coin theo Sanity mới, tính lại Clash Power.
-  4. Lặp bước 2–3 cho đến khi có bên thắng, **tối đa 5 lần break coin**.
-  5. Nếu vẫn hòa sau 5 lần: cả hai bên bị hủy Clash.
+  4. Lặp bước 2–3, **tối đa 10 lần break coin**.
+  5. Nếu vẫn hòa sau 10 lần: chỉ kỹ năng có Clash Power cao hơn ở lần tung cuối được thực hiện. Nếu vẫn bằng nhau thì **cả hai cùng thực hiện**.
+- Khi hòa, Clash **không** bị hủy.
 - **Không** dùng quy tắc "bên phòng thủ thắng".
 
 ## 5. Break coin
