@@ -1,5 +1,5 @@
 extends GutTest
-## Unit test cho TurnSystem: roll Speed, thứ tự hành động, Stagger mất đúng một lượt.
+## Unit test cho TurnSystem: roll Speed, thứ tự hành động, Stagger mất đúng một lượt, TurnPlan.
 
 
 func _make_rng(seed_value: int) -> RandomNumberGenerator:
@@ -71,13 +71,39 @@ func test_stagger_skips_exactly_one_action() -> void:
 	assert_false(TurnSystem.consume_stagger(combatant))
 
 
-func test_stagger_does_not_remove_combatant_from_order() -> void:
+func test_plan_keeps_staggered_combatant_in_order_for_clash() -> void:
 	var staggered := Combatant.new("staggered", 5, 0)
 	var normal := Combatant.new("normal", 5, 0)
 	TurnSystem.apply_stagger(staggered)
 	var combatants: Array[Combatant] = [staggered, normal]
 
-	var order := TurnSystem.build_turn_order(combatants, _make_rng(13))
+	var plan := TurnSystem.plan_turn(combatants, _make_rng(13))
 
-	assert_eq(order.size(), 2)
-	assert_true(order.has(staggered))
+	assert_eq(plan.order.size(), 2)
+	assert_true(plan.order.has(staggered))
+	assert_false(plan.can_act(staggered))
+	assert_true(plan.can_act(normal))
+
+
+func test_stagger_only_affects_the_next_plan() -> void:
+	var combatant := Combatant.new("a", 5, 0)
+	var combatants: Array[Combatant] = [combatant]
+	TurnSystem.apply_stagger(combatant)
+
+	var first_plan := TurnSystem.plan_turn(combatants, _make_rng(1))
+	var second_plan := TurnSystem.plan_turn(combatants, _make_rng(2))
+
+	assert_false(first_plan.can_act(combatant))
+	assert_true(second_plan.can_act(combatant))
+
+
+func test_stagger_applied_after_plan_affects_next_turn() -> void:
+	var combatant := Combatant.new("a", 5, 0)
+	var combatants: Array[Combatant] = [combatant]
+
+	var plan := TurnSystem.plan_turn(combatants, _make_rng(3))
+	TurnSystem.apply_stagger(combatant)
+	var next_plan := TurnSystem.plan_turn(combatants, _make_rng(4))
+
+	assert_true(plan.can_act(combatant))
+	assert_false(next_plan.can_act(combatant))

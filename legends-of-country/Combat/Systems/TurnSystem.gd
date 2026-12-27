@@ -3,8 +3,8 @@ extends RefCounted
 ## Thứ tự hành động theo Speed và xử lý Stagger (decisions.md mục 4 và 7).
 ## Speed = Base + Random(0–2) + Modifier, không âm. Speed cao hành động trước.
 ## Hòa Speed thì thứ tự được random bằng RNG nên vẫn tái lập được khi dùng cùng seed.
-## Clash được xử lý trước hành động thường: caller xử lý Clash trước, rồi mới duyệt thứ tự này.
 ## Stagger làm mất hành động của lượt kế tiếp, không mất Clash.
+## Dùng plan_turn để lấy kế hoạch lượt: caller xử lý Clash trước, rồi mới đến hành động.
 
 const SPEED_RANDOM_MIN := 0
 const SPEED_RANDOM_MAX := 2
@@ -30,6 +30,18 @@ static func build_turn_order(combatants: Array[Combatant], rng: RandomNumberGene
 	for entry in entries:
 		order.append(entry["combatant"])
 	return order
+
+
+## Tạo kế hoạch lượt. Stagger được tiêu thụ ở đây nên đơn vị bị Stagger vẫn có mặt trong `order`
+## (để tham gia Clash) nhưng nằm trong `skipped` (không có hành động).
+## Stagger áp dụng sau khi kế hoạch được tạo sẽ ảnh hưởng lượt kế tiếp.
+static func plan_turn(combatants: Array[Combatant], rng: RandomNumberGenerator) -> TurnPlan:
+	var plan := TurnPlan.new()
+	plan.order = build_turn_order(combatants, rng)
+	for combatant in plan.order:
+		if consume_stagger(combatant):
+			plan.skipped.append(combatant)
+	return plan
 
 
 ## Đánh dấu Stagger. Hiệu lực áp dụng cho lượt kế tiếp của đơn vị này.
