@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Combat/Data/CharacterData.gd" id="1_script"]
+[ext_resource type="Script" path="res://Combat/Data/SkillData.gd" id="2_skillscript"]
+[ext_resource type="Resource" path="res://Combat/Data/Skills/thu_the.tres" id="3_thu_the"]
+[ext_resource type="Resource" path="res://Combat/Data/Skills/hich_tuong_si.tres" id="4_hich"]
+[ext_resource type="Resource" path="res://Combat/Data/Skills/bach_dang_tran.tres" id="5_bach"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Trần Hưng Đạo"
+elements = Array[int]([4])
+max_hp = 900
+attack = 120
+defense = 60
+base_speed = 5
+max_stagger = 30
+sanity = 0
+level = 1
+skills = Array[ExtResource("2_skillscript")]([ExtResource("3_thu_the"), ExtResource("4_hich"), ExtResource("5_bach")])

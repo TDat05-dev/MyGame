@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Combat/Data/SkillData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+skill_name = "Lửa Nghĩa Binh"
+element = 3
+base_power = 10
+coin_count = 3
+coin_power = 4
+base_clash = 9
+stagger_damage = 8
+grants_giap = false
