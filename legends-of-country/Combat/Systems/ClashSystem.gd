@@ -7,6 +7,7 @@ extends RefCounted
 ## Không dùng quy tắc "bên phòng thủ thắng" và không hủy Clash khi hòa.
 ## Break coin đổi Sanity ngay để ảnh hưởng tỉ lệ tung. Giới hạn ±10 chỉ áp khi hết vòng.
 ## Nếu không truyền ledger, hàm tự tạo ledger và kết thúc vòng trước khi trả kết quả.
+## Clash Power = (BaseClash + CoinBonus + Modifier) × element_multiplier, làm tròn xuống.
 
 const MAX_BREAK_COINS := 10
 const BREAK_SANITY_PER_COIN := 2
@@ -74,8 +75,10 @@ static func _roll_power_with_chance(side: ClashSide, rng: RandomNumberGenerator,
 	return _power_from_results(side, results)
 
 
+## Cộng Coin và Modifier trước, rồi nhân hệ số nguyên tố và làm tròn xuống.
 static func _power_from_results(side: ClashSide, results: Array[bool]) -> int:
-	return CoinSystem.skill_power(side.base_clash, side.coin_bonus, results) + side.modifier
+	var raw := CoinSystem.skill_power(side.base_clash, side.coin_bonus, results) + side.modifier
+	return floori(float(raw) * side.element_multiplier + DamageCalculator.FLOAT_EPSILON)
 
 
 static func _decide_winner(attacker_power: int, defender_power: int) -> ClashResult.Winner:
