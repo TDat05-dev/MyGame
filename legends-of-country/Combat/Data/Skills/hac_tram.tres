@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Combat/Data/SkillData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+skill_name = "Hắc Trảm"
+element = 5
+base_power = 16
+coin_count = 1
+coin_power = 0
+base_clash = 10
+stagger_damage = 8
+grants_giap = false

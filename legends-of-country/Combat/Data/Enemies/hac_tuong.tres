@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Combat/Data/CharacterData.gd" id="1_script"]
+[ext_resource type="Script" path="res://Combat/Data/SkillData.gd" id="2_skillscript"]
+[ext_resource type="Resource" path="res://Combat/Data/Skills/hac_tram.tres" id="3_hac_tram"]
+[ext_resource type="Resource" path="res://Combat/Data/Skills/hon_hoa.tres" id="4_hon_hoa"]
+[ext_resource type="Resource" path="res://Combat/Data/Skills/cuong_no.tres" id="5_cuong_no"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Hắc Tướng"
+elements = Array[int]([5])
+max_hp = 2500
+attack = 140
+defense = 70
+base_speed = 6
+max_stagger = 60
+sanity = 0
+level = 1
+skills = Array[ExtResource("2_skillscript")]([ExtResource("3_hac_tram"), ExtResource("4_hon_hoa"), ExtResource("5_cuong_no")])

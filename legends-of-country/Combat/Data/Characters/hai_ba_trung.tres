@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Combat/Data/CharacterData.gd" id="1_script"]
+[ext_resource type="Script" path="res://Combat/Data/SkillData.gd" id="2_skillscript"]
+[ext_resource type="Resource" path="res://Combat/Data/Skills/khoi_nghia.tres" id="3_khoi"]
+[ext_resource type="Resource" path="res://Combat/Data/Skills/me_linh_danh_up.tres" id="4_menh"]
+[ext_resource type="Resource" path="res://Combat/Data/Skills/lua_nghia_binh.tres" id="5_lua"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Hai Bà Trưng"
+elements = Array[int]([3])
+max_hp = 800
+attack = 145
+defense = 40
+base_speed = 7
+max_stagger = 30
+sanity = 0
+level = 1
+skills = Array[ExtResource("2_skillscript")]([ExtResource("3_khoi"), ExtResource("4_menh"), ExtResource("5_lua")])

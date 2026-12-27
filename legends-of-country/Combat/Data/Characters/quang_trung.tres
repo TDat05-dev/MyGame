@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Combat/Data/CharacterData.gd" id="1_script"]
+[ext_resource type="Script" path="res://Combat/Data/SkillData.gd" id="2_skillscript"]
+[ext_resource type="Resource" path="res://Combat/Data/Skills/than_toc.tres" id="3_than_toc"]
+[ext_resource type="Resource" path="res://Combat/Data/Skills/tien_danh_thang_long.tres" id="4_thang_long"]
+[ext_resource type="Resource" path="res://Combat/Data/Skills/tap_kich.tres" id="5_tap_kich"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Quang Trung"
+elements = Array[int]([0])
+max_hp = 800
+attack = 150
+defense = 40
+base_speed = 8
+max_stagger = 30
+sanity = 0
+level = 1
+skills = Array[ExtResource("2_skillscript")]([ExtResource("3_than_toc"), ExtResource("4_thang_long"), ExtResource("5_tap_kich")])

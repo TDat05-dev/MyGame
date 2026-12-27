@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Combat/Data/SkillData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+skill_name = "Thủ Thế"
+element = 4
+base_power = 4
+coin_count = 2
+coin_power = 2
+base_clash = 4
+stagger_damage = 5
+grants_giap = true
